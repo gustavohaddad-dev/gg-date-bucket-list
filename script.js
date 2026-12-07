@@ -746,13 +746,13 @@ function takeKey(name) {
 }
 
 function renderTakes(date, editing) {
-    takesBox.innerHTML = '<label>Our takes</label><div class="takes-grid">' + ['Gustavo', 'Giulia'].map(name => {
+    takesBox.innerHTML = '<label>Our notes</label><div class="takes-grid">' + ['Gustavo', 'Giulia'].map(name => {
         const text = date[takeKey(name)]
         const mine = name === selected
         if (mine && editing) {
             return `<div class="take mine">
                 <span class="take-by">${name}</span>
-                <textarea id="take-text" placeholder="What I loved..."></textarea>
+                <textarea id="take-text" placeholder="Any self notes?..."></textarea>
                 <div class="take-row">
                     <button type="button" class="ghost" data-tk="cancel">Cancel</button>
                     <button type="button" class="ghost on" data-tk="save">Save</button>
@@ -765,8 +765,8 @@ function renderTakes(date, editing) {
                 ${mine && text ? '<button type="button" class="take-ed" data-tk="edit">Edit</button>' : ''}
             </div>
             ${text ? `<p>${text}</p>`
-                : mine ? '<button type="button" class="ghost" data-tk="edit">+ Add my take</button>'
-                : `<p class="take-wait">${name} hasn't written yet</p>`}
+                : mine ? '<button type="button" class="ghost" data-tk="edit">+ Add my note</button>'
+                : `<p class="take-wait">${name} hasn't added notes yet</p>`}
         </div>`
     }).join('') + '</div>'
 
