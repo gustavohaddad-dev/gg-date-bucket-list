@@ -14,6 +14,7 @@ const sidebar = document.querySelector('#sidebar')
 //Gate/login part
 const EMAILS = {
     'gustavohaddad4@gmail.com': 'Gustavo',
+    'giuliastuani@gmail.com': 'Giulia',
 }
 let selected = null
 whoButtons.forEach(button => {
