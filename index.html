@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GG Date Bucket List</title>
+    <link rel="stylesheet" href="style.css">
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jim+Nightshade&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <section id="gate">
+        <form>
+            <h1>Identity Check</h1>
+            <button type="button" id="google-btn" class="btn-line" hidden>Sign in with Google</button>
+            <div id="gate-fields" hidden>
+            <div class="who">
+                <button type="button" data-name="Gustavo">Gustavo</button>
+                <button type="button" data-name="Giulia">Giulia</button>
+            </div>
+            <label for="first-kiss">Date of our first kiss</label>
+            <input type="date" id="first-kiss">
+            <button type="submit" id="enter">Get in</button>
+            </div>
+            <p id="gate-msg"></p>
+        </form>
+    </section>
+
+    <nav class="sidebar" id="sidebar" hidden>
+        <div class="gg">GG</div>
+        <button class="rb add" id="open-add" type="button" aria-label="Add a Date">+</button>
+        <button class="rb out" id="cal-btn" type="button" aria-label="Calendar">🗓</button>
+        <button class="rb out" id="settings-btn" type="button" aria-label="Settings">⚙</button>
+        <button class="rb out" id="logout-btn" type="button" aria-label="Log Out">⏻</button>
+    </nav>
+
+    <main id="app" hidden>
+        <div id="head-app">
+            <div>
+                <h1>Date Bucket List</h1>
+                <p>Hi, <span id="me-name"></span> • <span id="stats"></span></p>
+            </div>
+            <button type="button" class="btn-line" id="randomizer">Randomise date</button>
+        </div>
+        <button type="button" class="next-up" id="next-up" hidden></button>
+        <div class="banner" id="backup-banner" hidden>
+            <span id="banner-text"></span>
+            <button type="button" class="ghost on" id="banner-now">Back up now</button>
+            <button type="button" class="take-ed" id="banner-close" aria-label="Close">✕</button>
+        </div>
+
+        <input type="search" id="search" placeholder="Search our dates...">
+        <div class="chips" id="filter-bar"></div>
+
+        <h2>Dates to do:</h2>
+        <div class="todo-list"></div>
+
+        <h2>Dates done: </h2>
+        <div class="done-list"></div>
+
+        <div id="add-modal" class="overlay" hidden>
+            <form id="add-form" class="modal">
+                <h2 id="add-title">New Date Idea</h2>
+
+                <label for="newDateName">Date name:</label>
+                <input type="text" id="newDateName" placeholder="Enter a date name...">
+
+                <label for="description">Description: <span class="hint">(optional)</span></label>
+                <textarea id="description" placeholder="Add an optional description here!"></textarea>
+
+                <label for="planned-date">Possible date <span class="hint">(optional)</span></label>
+                <input type="date" id="planned-date">
+
+                <label>Filters <span class="hint">pick 1 to 3</span></label>
+                <div class="chips" id="pick-filters"></div>
+                <p class="error" id="filters-error"></p>
+
+                <label>Picture <span class="hint">(optional)</span></label>
+                <div class="pics" id="add-pic"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="delete-date" class="btn-line danger" hidden>Delete</button>
+                    <button type="button" id="cancel-add" class="btn-line">Cancel</button>
+                    <button type="submit" class="btn-primary" id="add-submit">Add Date</button>
+                </div>
+            </form>
+        </div>
+        <div id="done-modal" class="overlay" hidden>
+            <form id="done-form" class="modal">
+                <h2 id="done-title">Date completed!</h2>
+                <p class="hint" id="done-name"></p>
+
+                <label>Rate the date:</label>
+                <div class="rate" id="rate"></div>
+                <p class="error" id="rate-error"></p>
+
+                <label for="done-date">When did we do it?</label>
+                <input type="date" id="done-date" required>
+
+                <label for="notes">General Notes: <span class="hint">(optional)</span></label>
+                <textarea id="notes" placeholder="Any note of the date?..."></textarea>
+
+                <label for="my-take">My own notes: <span class="hint">(optional)</span></label>
+                <textarea id="my-take" class="take-in" placeholder="Any self notes?..."></textarea>
+
+                <label>Photos <span class="hint">up to 6 (optional)</span></label>
+                <div class="pics" id="done-pics"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-done" class="btn-line">Cancel</button>
+                    <button type="submit" class="btn-primary" id="done-submit">Mark as done</button>
+                </div>
+            </form>
+        </div>
+        <div id="more-modal" class="overlay" hidden>
+            <div class="modal">
+                <div class="gal" id="more-gal"></div>
+                <h2 id="more-name"></h2>
+                <div class="donel"><span class="hearts" id="more-hearts"></span> <span id="more-date"></span></div>
+                <p class="note" id="more-notes"></p>
+                <div class="takes" id="more-takes"></div>
+                <p class="hint" id="more-info"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-line danger" id="more-delete">Delete</button>
+                    <button type="button" class="btn-line" id="more-back">Undone the date</button>
+                    <button type="button" class="btn-line" id="more-edit">Edit date</button>
+                    <button type="button" class="btn-primary" id="more-close">Close</button>
+                </div>
+            </div>
+        </div>
+        <div id="surprise-modal" class="overlay" hidden>
+            <div class="modal">
+                <p class="hint">Today's date could be:</p>
+                <div class="reel" id="reel"></div>
+                <div id="reveal" hidden>
+                    <p id="reveal-info"></p>
+                    <div class="pills" id="reveal-pills"></div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-line danger" id="spin-again">Spin again</button>
+                        <button type="button" class="btn-line" id="reveal-done">We did it!</button>
+                        <button type="button" class="btn-primary" id="reveal-go">Let's do it!</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="settings-modal" class="overlay" hidden>
+            <div class="modal">
+                <h2>Settings</h2>
+
+                <label>Theme</label>
+                <div class="pals" id="theme-pick"></div>
+
+                <label>Backup</label>
+                <div class="bk">
+                    <div class="bk-top">
+                        <span class="bk-ic">☁</span>
+                        <div>
+                            <b>Backup</b>
+                            <p class="bk-sub"><i class="bk-dot" id="bk-dot" hidden></i><span id="bk-last"></span></p>
+                        </div>
+                    </div>
+                    <div class="bk-btns" id="bk-btns">
+                        <button type="button" class="btn-primary" id="bk-now">Back up now</button>
+                        <button type="button" class="btn-line" id="bk-restore">Restore</button>
+                    </div>
+                    <div class="bk-list" id="bk-list" hidden></div>
+                    <p class="bk-msg" id="bk-msg"></p>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-primary" id="settings-close">Close</button>
+                </div>
+            </div>
+        </div>
+        <div id="cal-modal" class="overlay" hidden>
+            <div class="modal">
+                <div class="cal-head">
+                    <h2 id="cal-title"></h2>
+                    <div class="cal-nav">
+                        <button type="button" class="ghost" id="cal-today">Today</button>
+                        <button type="button" class="ghost" id="cal-prev" aria-label="Previous month">‹</button>
+                        <button type="button" class="ghost" id="cal-next" aria-label="Next month">›</button>
+                    </div>
+                </div>
+                <div class="cal" id="cal-grid"></div>
+                <div class="cal-legend"><span><i class="plan"></i>Planned</span><span><i class="done"></i>Done</span></div>
+                <div id="cal-day"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-primary" id="cal-close">Close</button>
+                </div>
+            </div>
+        </div>
+        <div id="lightbox" class="lightbox" hidden>
+            <img id="lightbox-img" alt="">
+        </div>
+    </main>
+    
+    <script type="module" src="script.js"></script>
+</body>
+</html>
