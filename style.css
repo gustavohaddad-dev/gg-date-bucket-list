@@ -274,6 +274,7 @@ body {
 
 .modal-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 10px;
     margin-top: 16px;
@@ -308,7 +309,9 @@ body {
 .rate button.on, .rate button:hover {opacity: 1;}
 
 /*Done card e See more*/
-.donel {display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--mute);}
+.donel {display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--mute);}
+.donel .when {white-space: nowrap;}
+.doneby {color: var(--accent); white-space: nowrap;}
 .hearts {color: var(--accent); letter-spacing: 2px;}
 
 .acts {display: flex; align-items: center; gap: 8px;}
@@ -678,6 +681,23 @@ i.done {background: var(--accent);}
     .sidebar .gg { margin: 0; font-size: 28px; }
     #settings-btn { margin-top: 0; }
     .thumb {width: 72px; height: 72px;}
+    .ticket {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: repeat(4, auto);
+        gap: 0 14px;
+        padding: 18px 16px;
+    }
+    .ticket .body {display: contents;}
+    .stub {grid-column: 1; grid-row: 1 / span 4; padding-right: 12px;}
+    .ticket h3 {grid-column: 2; grid-row: 1; align-self: start;}
+    .ticket p {grid-column: 2; grid-row: 2;}
+    .ticket .thumb {grid-column: 3; grid-row: 1 / span 2; align-self: start;}
+    .ticket .donel {grid-column: 2 / 4; grid-row: 3;}
+    .ticket .meta {grid-column: 2 / 4; grid-row: 4;}
+    #more-modal .modal-actions {display: grid; grid-template-columns: 1fr 1fr;}
+    #more-modal .modal-actions button {width: 100%; padding: 0 10px; margin: 0; font-size: 14px; white-space: nowrap;}
+    .take p {text-align: left;}
     .takes-grid, .bk-btns {grid-template-columns: 1fr;}
     body:has(.sidebar:not([hidden])) #app { padding-left: 20px; padding-bottom: 100px; }
 }

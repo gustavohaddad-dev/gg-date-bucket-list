@@ -1,7 +1,7 @@
 {
     "name": "GG Date Bucket List",
     "short_name": "GG Dates",
-    "description": "Our date ideas, plans and memories.",
+    "description": "Our date bucket list, plans and memories.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

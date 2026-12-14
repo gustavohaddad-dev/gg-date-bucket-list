@@ -207,6 +207,11 @@ async function setPhotos(dateId, kind, list) {
     await batch.commit()
 }
 
+//So uma segurancinha c texto
+function esc(text) {
+    return String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+}
+
 function card(d) {
     const pills = d.filters.map(f =>
         `<span class="pill"><i style="background:${filters[f].color}"></i>${filters[f].name}</span>`
@@ -218,18 +223,18 @@ function card(d) {
                     <button class="check" data-id="${d.id}">${d.done ? '✓' : ''}</button>
                 </div>
                 <div class="body">
-                    <h3>${d.name}</h3>
-                    <p>${d.info}</p>
-                    ${d.done ? `<div class="donel"><span class="hearts">${'♥'.repeat(d.rating)}</span> ${fmt(d.doneDate)}</div>` : (d.plannedDate ? `<div class="donel">🗓 Planned for ${fmt(d.plannedDate)}</div>` : '')}
+                    <h3>${esc(d.name)}</h3>
+                    <p>${esc(d.info)}</p>
+                    ${d.done ? `<div class="donel"><span class="hearts">${'♥'.repeat(d.rating)}</span><span class="when">${fmt(d.doneDate)}</span>${d.doneBy ? `<span class="doneby">✓ ${esc(d.doneBy)}</span>` : ''}</div>` : (d.plannedDate ? `<div class="donel">🗓 Planned for ${fmt(d.plannedDate)}</div>` : '')}
                     <div class="meta">
                         <div class="pills">${pills}</div>
                         <div class="acts">
-                            <span class="by">${d.by}</span>
+                            <span class="by">${esc(d.by)}</span>
                             ${d.done ? `<button class="ghost more" data-id="${d.id}">See more</button>` : `<button class="ghost edit" data-id="${d.id}">Edit</button>`}
                         </div>
                     </div>
                 </div>
-                ${pic ? `<button class="thumb" data-id="${d.id}"><img src="${pic}" alt=""></button>` : ''}
+                ${pic ? `<button class="thumb" data-id="${d.id}"><img src="${esc(pic)}" alt=""></button>` : ''}
             </div>`
 }
 
@@ -310,7 +315,7 @@ function shrink(file) {
 function picBox(box, list, max, label) {
     function draw() {
         box.innerHTML = list.map((src, i) =>
-            `<div class="pic"><img src="${src}" alt=""><button type="button" data-rm="${i}">✕</button></div>`
+            `<div class="pic"><img src="${esc(src)}" alt=""><button type="button" data-rm="${i}">✕</button></div>`
         ).join('') + (list.length < max
             ? `<label class="addpic">+ ${label}<input type="file" accept="image/*" ${max > 1 ? 'multiple' : ''}></label>`
             : '')
@@ -527,6 +532,7 @@ doneForm.addEventListener('submit', (event) => {
         rateError.textContent = 'Rate the date!!'
         return
     }
+    if (!current.done) current.doneBy = selected
     current.done = true
     current.rating = rating
     current.doneDate = doneDate.value
@@ -552,7 +558,7 @@ function openMore(date) {
     moreCurrent = date
     document.querySelector('#more-name').textContent = date.name
     document.querySelector('#more-hearts').textContent = '♥'.repeat(date.rating)
-    document.querySelector('#more-date').textContent = 'Done ' + fmt(date.doneDate)
+    document.querySelector('#more-date').textContent = 'Done ' + fmt(date.doneDate) + (date.doneBy ? ' by ' + date.doneBy : '')
     document.querySelector('#more-notes').textContent = date.notes || ''
     document.querySelector('#more-notes').hidden = !date.notes
     document.querySelector('#more-info').textContent = date.info
@@ -560,7 +566,7 @@ function openMore(date) {
 
     const gal = document.querySelector('#more-gal')
     const photos = date.photos || []
-    gal.innerHTML = photos.map(src => `<button type="button"><img src="${src}" alt=""></button>`).join('')
+    gal.innerHTML = photos.map(src => `<button type="button"><img src="${esc(src)}" alt=""></button>`).join('')
     gal.hidden = !photos.length
     gal.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => openPhoto(btn.querySelector('img').src))
@@ -587,6 +593,7 @@ document.querySelector('#more-back').addEventListener('click', () => {
     delete moreCurrent.noteGus
     delete moreCurrent.noteGiu
     delete moreCurrent.photos
+    delete moreCurrent.doneBy
     saveDate(moreCurrent)
     setPhotos(moreCurrent.id, 'done', [])
     moreModal.hidden = true
@@ -646,8 +653,8 @@ function renderDay() {
     const title = dayFrom(calSel).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })
     calDay.innerHTML = `<h3>${title}</h3>` + (list.length ? list.map(d => `
         <div class="cev">
-            ${d.done && d.photos && d.photos.length ? `<div class="cev-pics">${d.photos.map(src => `<button type="button" data-photo><img src="${src}" alt=""></button>`).join('')}</div>` : ''}
-            <b>${d.name}</b>
+            ${d.done && d.photos && d.photos.length ? `<div class="cev-pics">${d.photos.map(src => `<button type="button" data-photo><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+            <b>${esc(d.name)}</b>
             <div class="donel">${d.done ? `<span class="hearts">${'♥'.repeat(d.rating)}</span> Done` : '🗓 Planned'}</div>
             <div class="acts">
                 ${d.done
@@ -765,7 +772,7 @@ function renderTakes(date, editing) {
                 <span class="take-by">${name}</span>
                 ${mine && text ? '<button type="button" class="take-ed" data-tk="edit">Edit</button>' : ''}
             </div>
-            ${text ? `<p>${text}</p>`
+            ${text ? `<p>${esc(text)}</p>`
                 : mine ? '<button type="button" class="ghost" data-tk="edit">+ Add my note</button>'
                 : `<p class="take-wait">${name} hasn't added notes yet</p>`}
         </div>`
