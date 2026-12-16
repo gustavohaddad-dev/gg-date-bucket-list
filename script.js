@@ -308,21 +308,24 @@ function shrink(file) {
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
             resolve(canvas.toDataURL('image/jpeg', 0.7))
         }
+        img.onerror = () => resolve(null)
         img.src = URL.createObjectURL(file)
     })
 }
 
-function picBox(box, list, max, label) {
+function picBox(box, list, max, label, search) {
     function draw() {
         box.innerHTML = list.map((src, i) =>
             `<div class="pic"><img src="${esc(src)}" alt=""><button type="button" data-rm="${i}">✕</button></div>`
         ).join('') + (list.length < max
             ? `<label class="addpic">+ ${label}<input type="file" accept="image/*" ${max > 1 ? 'multiple' : ''}></label>`
+              + (search ? `<button type="button" class="addpic findpic" data-find>${LOUPE}<span>Search</span></button>` : '')
             : '')
     }
     box.onchange = async (event) => {
         for (const file of [...event.target.files].slice(0, max - list.length)) {
-            list.push(await shrink(file))
+            const pic = await shrink(file)
+            if (pic) list.push(pic)
         }
         draw()
     }
@@ -332,9 +335,124 @@ function picBox(box, list, max, label) {
             list.splice(Number(b.dataset.rm), 1)
             draw()
         }
+        if (event.target.closest('[data-find]')) {
+            if (searchPanel.hidden) openSearch()
+            else closeSearch()
+        }
     }
     draw()
 }
+
+//Image search
+const LOUPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
+const searchPanel = document.querySelector('#img-search')
+const searchInput = document.querySelector('#isearch-input')
+const searchStatus = document.querySelector('#isearch-status')
+const searchGrid = document.querySelector('#isearch-grid')
+const searchMore = document.querySelector('#isearch-more')
+let found = []
+let searchTerm = ''
+let searchPage = 1
+
+function openSearch() {
+    searchPanel.hidden = false
+    if (!searchInput.value && newDateName.value.trim()) {
+        searchInput.value = newDateName.value.trim()
+        searchImages(false)
+    }
+    searchInput.focus()
+}
+
+function closeSearch() {
+    searchPanel.hidden = true
+}
+
+function resetSearch() {
+    closeSearch()
+    searchInput.value = ''
+    searchGrid.innerHTML = ''
+    searchStatus.textContent = ''
+    searchMore.hidden = true
+    found = []
+}
+
+async function searchImages(more) {
+    if (more) {
+        searchPage++
+    } else {
+        searchTerm = searchInput.value.trim()
+        if (!searchTerm) return
+        searchPage = 1
+        found = []
+        searchGrid.innerHTML = '<i class="isk"></i>'.repeat(9)
+        searchStatus.textContent = 'Searching...'
+    }
+    searchMore.hidden = true
+
+    try {
+        const res = await fetch(`https://api.openverse.org/v1/images/?page_size=18&mature=false&page=${searchPage}&q=${encodeURIComponent(searchTerm)}`)
+        if (!res.ok) throw new Error('Search error ' + res.status)
+        const results = ((await res.json()).results || []).filter(r => r.thumbnail && r.thumbnail.startsWith('https://'))
+        const from = found.length
+        found = found.concat(results)
+        if (!more) searchGrid.innerHTML = ''
+        searchGrid.insertAdjacentHTML('beforeend', results.map((r, i) =>
+            `<button type="button" class="ires" data-i="${from + i}">
+                <img src="${esc(r.thumbnail)}" alt="${esc(r.title)}" loading="lazy">
+                <span class="iby">${esc(r.creator || r.source)}</span>
+            </button>`
+        ).join(''))
+        searchStatus.textContent = found.length ? 'Select an image' : 'No images found.'
+        searchMore.hidden = results.length < 18 || searchPage >= 5
+    } catch (error) {
+        if (!more) searchGrid.innerHTML = ''
+        searchStatus.textContent = "ERROR! Couldn't search right now."
+    }
+}
+
+async function useImage(file) {
+    const pic = await shrink(file)
+    if (!pic) return false
+    addPics.length = 0
+    addPics.push(pic)
+    picBox(document.querySelector('#add-pic'), addPics, 1, 'Add picture', true)
+    closeSearch()
+    return true
+}
+
+document.querySelector('#isearch-go').addEventListener('click', () => searchImages(false))
+document.querySelector('#isearch-close').addEventListener('click', closeSearch)
+searchMore.addEventListener('click', () => searchImages(true))
+searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+        event.preventDefault()
+        searchImages(false)
+    }
+})
+
+searchGrid.addEventListener('click', async (event) => {
+    const b = event.target.closest('.ires')
+    if (!b) return
+    const r = found[Number(b.dataset.i)]
+    b.classList.add('busy')
+    for (const url of [r.thumbnail, r.url]) {
+        try {
+            const res = await fetch(url)
+            if (!res.ok) continue
+            const blob = await res.blob()
+            if (blob.type.startsWith('image/') && await useImage(blob)) return
+        } catch (error) {}
+    }
+    b.classList.remove('busy')
+    searchStatus.textContent = "ERROR! Couldn't use that image."
+})
+
+document.querySelector('#add-form').addEventListener('paste', (event) => {
+    const file = [...(event.clipboardData ? event.clipboardData.files : [])].find(f => f.type.startsWith('image/'))
+    if (!file) return
+    event.preventDefault()
+    useImage(file)
+})
 
 const lightbox = document.querySelector('#lightbox')
 function openPhoto(src) {
@@ -355,7 +473,7 @@ let addPics = []
 let editing = null
 const plannedDate = document.querySelector('#planned-date')
 const deleteBtn = document.querySelector('#delete-date')
-picBox(document.querySelector('#add-pic'), addPics, 1, 'Add picture')
+picBox(document.querySelector('#add-pic'), addPics, 1, 'Add picture', true)
 
 function renderPicker() {
     pickBox.innerHTML = Object.keys(filters).map(k =>
@@ -414,7 +532,7 @@ addDateForm.addEventListener('submit', (event) => {
     picked = []
     renderPicker()
     addPics.length = 0
-    picBox(document.querySelector('#add-pic'), addPics, 1, 'Add picture')
+    picBox(document.querySelector('#add-pic'), addPics, 1, 'Add picture', true)
     addModal.hidden = true
 })
 
@@ -426,14 +544,15 @@ function openAdd(date) {
     deleteBtn.textContent = 'Delete'
     delete deleteBtn.dataset.armed
     newDateName.value = date ? date.name : ''
-    description.value = date ? date.info : ''
+    description.value = date ? (date.info || '') : ''
     plannedDate.value = date && date.plannedDate ? date.plannedDate : ''
     picked = date ? [...date.filters] : []
     renderPicker()
     filtersError.textContent = ''
     addPics.length = 0
     if (date && date.img) addPics.push(date.img)
-    picBox(document.querySelector('#add-pic'), addPics, 1, 'Add picture')
+    resetSearch()
+    picBox(document.querySelector('#add-pic'), addPics, 1, 'Add picture', true)
     addModal.hidden = false
     newDateName.focus()
 }
